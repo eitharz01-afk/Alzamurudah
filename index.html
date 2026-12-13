@@ -12,7 +12,11 @@ header h1{margin:0;color:#d63384;font-size:26px}
 header p{margin:5px 0 0;color:#888;font-size:13px}
 .container{max-width:480px;margin:auto;padding:15px;padding-bottom:140px}
 .card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.07);margin-bottom:20px}
-.card img{width:100%;height:320px;object-fit:cover;display:block;background:#ffeef4}
+.img-box{position:relative}
+.img-box img{width:100%;height:320px;object-fit:cover;display:block;background:#ffeef4}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);background:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.arrow.L{left:8px}
+.arrow.R{right:8px}
 .card-body{padding:14px}
 .card-body h3{margin:0 0 5px;font-size:18px}
 .card-body p{margin:0;color:#888;font-size:13px}
@@ -22,6 +26,9 @@ header p{margin:5px 0 0;color:#888;font-size:13px}
 .add-btn{width:100%;background:#d63384;color:#fff;border:none;padding:12px;border-radius:12px;font-size:16px}
 .cart{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 15px;max-width:480px;margin:auto}
 .order-btn{display:block;width:100%;background:#25D366;color:#fff;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:8px}
+#viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:99}
+#viewer img{max-width:95%;max-height:85%;border-radius:12px}
+#viewer span{position:absolute;top:15px;right:20px;color:#fff;font-size:30px}
 </style>
 </head>
 <body>
@@ -31,27 +38,53 @@ header p{margin:5px 0 0;color:#888;font-size:13px}
 <b id="total">المجموع: 0 ج.س</b>
 <a class="order-btn" id="orderBtn" href="#" target="_blank">تأكيد الطلب</a>
 </div>
+<div id="viewer" onclick="closeViewer()"><span>X</span><img id="bigImg" src=""></div>
 <script>
 var products=[
-{ id:1, name:"بلشر - فوشيا", desc:"بلشر لون فوشيا ثابت وطبيعي", price:50000, img:"https://i.ibb.co/YT0j4Mbs/D1-D053-E2-A787-4-F1-B-9-CF7-9-FF23-CD90-C31.png" },
-{ id:2, name:"بلشر - برتقالي", desc:"بلشر لون برتقالي دافئ", price:50000, img:"https://i.ibb.co/SwzwtxGH/a8e168c2-6486-6bdd-1a87-b19a70c3362a.jpg" },
-{ id:3, name:"بلشر - وردي", desc:"بلشر وردي ناعم", price:50000, img:"https://i.ibb.co/QFKT5DTC/975ad309-345a-602b-5d18-c6185ccbfc0c.jpg" },
-{ id:4, name:"بلشر - بني", desc:"بلشر بني", price:50000, img:"https://i.ibb.co/5h2KkSQ2/bca9fa6d-8822-8c89-7381-b8712d9b8ab0.jpg" },
-{ id:5, name:"ماسكارا", desc:"ماسكارا تكثيف وتطويل", price:20000, img:"https://i.ibb.co/4ZjvSrdr/382f320b-1ace-2728-1458-5da563d63f99.jpg" },
-{ id:6, name:"ليب لاينر", desc:"ليب لاينر ثابت - 6 درجات", price:40000, img:"https://i.postimg.cc/C5ZS1Tk2/becce254-2918-074e-b3fb-278678a6605d.jpg" },
-{ id:7, name:"قلوس", desc:"قلوس لمعة ثابتة", price:25000, img:"https://i.ibb.co/Y4pj3FDk/IMG-2087.jpg" }
+{ id:1, name:"بلشر - فوشيا", desc:"بلشر لون فوشيا ثابت وطبيعي", price:50000, imgs:["https://i.ibb.co/YT0j4Mbs/D1-D053-E2-A787-4-F1-B-9-CF7-9-FF23-CD90-C31.png"] },
+{ id:2, name:"بلشر - برتقالي", desc:"بلشر لون برتقالي دافئ", price:50000, imgs:["https://i.ibb.co/SwzwtxGH/a8e168c2-6486-6bdd-1a87-b19a70c3362a.jpg"] },
+{ id:3, name:"بلشر - وردي", desc:"بلشر وردي ناعم", price:50000, imgs:["https://i.ibb.co/QFKT5DTC/975ad309-345a-602b-5d18-c6185ccbfc0c.jpg"] },
+{ id:4, name:"بلشر - بني", desc:"بلشر بني", price:50000, imgs:["https://i.ibb.co/5h2KkSQ2/bca9fa6d-8822-8c89-7381-b8712d9b8ab0.jpg"] },
+{ id:5, name:"ماسكارا", desc:"ماسكارا تكثيف وتطويل", price:20000, imgs:["https://i.ibb.co/4ZjvSrdr/382f320b-1ace-2728-1458-5da563d63f99.jpg","https://i.ibb.co/Z68V3hHm/04002679-dade-2b74-15b3-f9f637bfb683.jpg"] },
+{ id:6, name:"ليب لاينر", desc:"ليب لاينر ثابت - 6 درجات", price:40000, imgs:["https://i.postimg.cc/C5ZS1Tk2/becce254-2918-074e-b3fb-278678a6605d.jpg"] },
+{ id:7, name:"قلوس", desc:"قلوس لمعة ثابتة", price:25000, imgs:["https://i.ibb.co/Y4pj3FDk/IMG-2087.jpg"] }
 ];
 var cart={};
+var imgIdx={};
 function format(n){ return n.toLocaleString("en-US") + " ج.س"; }
 function render(){
 var html="";
 for(var i=0;i<products.length;i++){
 var p=products[i];
-html = html + '<div class="card"><img src="' + p.img + '"><div class="card-body"><h3>' + p.name + '</h3><p>' + p.desc + '</p><div class="price">' + format(p.price) + '</div><div class="qty"><button onclick="changeQty(' + p.id + ',-1)">-</button><span id="qty-' + p.id + '">' + (cart[p.id]||0) + '</span><button onclick="changeQty(' + p.id + ',1)">+</button></div><button class="add-btn" onclick="changeQty(' + p.id + ',1)">أضيفي للسلة</button></div></div>';
+imgIdx[p.id]=0;
+var arrows="";
+if(p.imgs.length>1){
+arrows='<button class="arrow L" onclick="prevImg('+p.id+')">‹</button><button class="arrow R" onclick="nextImg('+p.id+')">›</button>';
+}
+html = html + '<div class="card"><div class="img-box"><img id="img-'+p.id+'" src="' + p.imgs[0] + '" onclick="openViewer('+p.id+')">' + arrows + '</div><div class="card-body"><h3>' + p.name + '</h3><p>' + p.desc + '</p><div class="price">' + format(p.price) + '</div><div class="qty"><button onclick="changeQty(' + p.id + ',-1)">-</button><span id="qty-' + p.id + '">' + (cart[p.id]||0) + '</span><button onclick="changeQty(' + p.id + ',1)">+</button></div><button class="add-btn" onclick="changeQty(' + p.id + ',1)">أضيفي للسلة</button></div></div>';
 }
 document.getElementById("products").innerHTML = html;
 updateCart();
 }
+function prevImg(id){
+var p=null;
+for(var i=0;i<products.length;i++){ if(products[i].id==id){ p=products[i]; } }
+imgIdx[id]=(imgIdx[id]-1+p.imgs.length)%p.imgs.length;
+document.getElementById("img-"+id).src=p.imgs[imgIdx[id]];
+}
+function nextImg(id){
+var p=null;
+for(var i=0;i<products.length;i++){ if(products[i].id==id){ p=products[i]; } }
+imgIdx[id]=(imgIdx[id]+1)%p.imgs.length;
+document.getElementById("img-"+id).src=p.imgs[imgIdx[id]];
+}
+function openViewer(id){
+var p=null;
+for(var i=0;i<products.length;i++){ if(products[i].id==id){ p=products[i]; } }
+document.getElementById("bigImg").src=p.imgs[imgIdx[id]];
+document.getElementById("viewer").style.display="flex";
+}
+function closeViewer(){ document.getElementById("viewer").style.display="none"; }
 function changeQty(id,d){
 cart[id]=Math.max(0,(cart[id]||0)+d);
 document.getElementById("qty-"+id).innerText=cart[id];
