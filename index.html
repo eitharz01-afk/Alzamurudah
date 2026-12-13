@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>الزمردة</title>
 <style>
-*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-html,body{margin:0;padding:0;overflow-x:hidden;overflow-y:auto}
-body{background:#fff5f7;color:#333}
-header{background:#fff;padding:15px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+*{box-sizing:border-box;font-family:Tahoma,sans-serif}
+body{margin:0;background:#fff5f7;color:#333}
+header{background:#fff;padding:15px;text-align:center}
 header h1{margin:0;color:#d63384;font-size:26px}
 header p{margin:5px 0 0;color:#888;font-size:13px}
 .container{max-width:480px;margin:auto;padding:15px;padding-bottom:140px}
@@ -21,7 +20,7 @@ header p{margin:5px 0 0;color:#888;font-size:13px}
 .qty{display:flex;align-items:center;justify-content:center;gap:15px;margin:10px 0}
 .qty button{width:36px;height:36px;border:none;background:#ffe0ec;color:#d63384;font-size:20px;border-radius:50%}
 .add-btn{width:100%;background:#d63384;color:#fff;border:none;padding:12px;border-radius:12px;font-size:16px}
-.cart{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 15px rgba(0,0,0,.1);padding:12px 15px;max-width:480px;margin:auto;border-radius:16px 16px 0 0}
+.cart{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 15px;max-width:480px;margin:auto}
 .order-btn{display:block;width:100%;background:#25D366;color:#fff;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:8px}
 </style>
 </head>
@@ -33,5 +32,42 @@ header p{margin:5px 0 0;color:#888;font-size:13px}
 <a class="order-btn" id="orderBtn" href="#" target="_blank">تأكيد الطلب</a>
 </div>
 <script>
-const products=[
-{id:1,name:"بل
+var products=[
+{ id:1, name:"بلشر - فوشيا", desc:"بلشر لون فوشيا ثابت وطبيعي", price:50000, img:"https://i.ibb.co/YT0j4Mbs/D1-D053-E2-A787-4-F1-B-9-CF7-9-FF23-CD90-C31.png" },
+{ id:2, name:"بلشر - برتقالي", desc:"بلشر لون برتقالي دافئ", price:50000, img:"https://i.ibb.co/SwzwtxGH/a8e168c2-6486-6bdd-1a87-b19a70c3362a.jpg" },
+{ id:3, name:"بلشر - وردي", desc:"بلشر وردي ناعم", price:50000, img:"https://i.ibb.co/QFKT5DTC/975ad309-345a-602b-5d18-c6185ccbfc0c.jpg" },
+{ id:4, name:"بلشر - بني", desc:"بلشر بني", price:50000, img:"https://i.ibb.co/5h2KkSQ2/bca9fa6d-8822-8c89-7381-b8712d9b8ab0.jpg" },
+{ id:5, name:"ماسكارا", desc:"ماسكارا تكثيف وتطويل", price:20000, img:"https://i.ibb.co/4ZjvSrdr/382f320b-1ace-2728-1458-5da563d63f99.jpg" },
+{ id:6, name:"ليب لاينر", desc:"ليب لاينر ثابت - 6 درجات", price:40000, img:"https://i.postimg.cc/C5ZS1Tk2/becce254-2918-074e-b3fb-278678a6605d.jpg" },
+{ id:7, name:"قلوس", desc:"قلوس لمعة ثابتة", price:25000, img:"https://i.ibb.co/Y4pj3FDk/IMG-2087.jpg" }
+];
+var cart={};
+function format(n){ return n.toLocaleString("en-US") + " ج.س"; }
+function render(){
+var html="";
+for(var i=0;i<products.length;i++){
+var p=products[i];
+html = html + '<div class="card"><img src="' + p.img + '"><div class="card-body"><h3>' + p.name + '</h3><p>' + p.desc + '</p><div class="price">' + format(p.price) + '</div><div class="qty"><button onclick="changeQty(' + p.id + ',-1)">-</button><span id="qty-' + p.id + '">' + (cart[p.id]||0) + '</span><button onclick="changeQty(' + p.id + ',1)">+</button></div><button class="add-btn" onclick="changeQty(' + p.id + ',1)">أضيفي للسلة</button></div></div>';
+}
+document.getElementById("products").innerHTML = html;
+updateCart();
+}
+function changeQty(id,d){
+cart[id]=Math.max(0,(cart[id]||0)+d);
+document.getElementById("qty-"+id).innerText=cart[id];
+updateCart();
+}
+function updateCart(){
+var total=0;
+var msg="مرحبا الزمردة اريد طلب: ";
+for(var i=0;i<products.length;i++){
+var p=products[i];
+if(cart[p.id]){ total = total + p.price*cart[p.id]; msg = msg + " - " + p.name + " x " + cart[p.id]; }
+}
+document.getElementById("total").innerText="المجموع: "+format(total);
+document.getElementById("orderBtn").href="https://wa.me/249110869754?text="+encodeURIComponent(msg + " المجموع الكلي: " + format(total));
+}
+render();
+</script>
+</body>
+</html>
